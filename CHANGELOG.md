@@ -4,6 +4,24 @@ All notable changes to `pushery/ai-content-marking-for-laravel` are documented h
 
 A release carries only the sections that have an entry, in this order: `### ⚠️ Breaking`, `### ✨ Added`, `### 🔧 Changed`, `### ⚡ Performance`, `### 🐛 Fixed`, `### 🔒 Security`, `### 🧹 Deprecated`, `### 🗑️ Removed` and `### 📚 Documentation`.
 
+## [0.6.0] - 2026-12-01
+
+### 🐛 Fixed
+
+- **`DocumentMarker` refuses an empty part of a document as no well-formed XML.** PHP refuses to parse an empty string with a `ValueError`, and the marker let it through where it promises an `InvalidArgumentException` for a part that is no well-formed XML. It now throws that one, on reading and on writing.
+
+- **`ImageMarker` refuses a lossy WebP whose bitstream declares no width or no height.** The marker read the canvas of a WebP in the simple format from its bitstream and wrote it, less one, into the VP8X chunk it gives the image. For a width or height of zero that is a canvas of 16,777,216 pixels. Such a bitstream holds no image a decoder reads, and the marker now throws the `InvalidArgumentException` it throws for a bitstream whose canvas it cannot read.
+
+- **`MarkingReader::read()` refuses a document it could not scan, instead of reading it as unmarked.** When PCRE gave up on a document, for example at `pcre.backtrack_limit` on a page with many comments that never close, the reader answered with no marking, the answer for a document without one, and `marksGenerativeAi()` with `false`. It now throws a `RuntimeException` that names the error of PCRE. A document within the limits reads as before.
+
+  **Upgrade:** an application that reads documents it does not control catches `RuntimeException` beside `LengthException`.
+
+- **`MailMarkingReader::signingDomains()` reads the tags of a DKIM signature as written.** RFC 6376 compares tag names with their case, so a signature with `D=` and `H=` has neither a domain nor a list of signed fields for a verifier. The reader read them as `d=` and `h=` and named the domain. It now names no domain for such a signature. The names of the signed fields and the domain are still compared without regard to case.
+
+### 📚 Documentation
+
+- **The requirements name the versions the package is tested on.** PHP 8.4.27, 8.5.x and 8.6.x, PostgreSQL 18.7 and MySQL 8.4.13, in the README and on the start page of the documentation.
+
 ## [0.5.1] - 2026-11-23
 
 ### 📚 Documentation
@@ -124,7 +142,8 @@ A release carries only the sections that have an entry, in this order: `### ⚠�
 
 Initial release. The package marks content made with generative AI in a Laravel application with the IPTC Digital Source Type: text as schema.org microdata, images as XMP that every media library conversion keeps, and mail as a header field a DKIM signature can cover. A Blade component shows readers a notice in seven languages, every marking can be read back, a test helper checks an application's image pipeline, and a report names each output that lacks the two layers of marking the European Commission's Code of Practice asks of text.
 
-[Unreleased]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.3.0...v0.4.0

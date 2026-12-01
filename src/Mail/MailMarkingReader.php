@@ -113,7 +113,8 @@ final readonly class MailMarkingReader
 
     /**
      * The tags of a DKIM signature by name, with the whitespace a folded value holds taken out. The
-     * first occurrence of a tag wins.
+     * first occurrence of a tag wins, and a name is read as written: RFC 6376 compares tag names with
+     * their case, so `D=` is no `d=`.
      *
      * @return array<string, string>
      */
@@ -125,7 +126,7 @@ final readonly class MailMarkingReader
             $pair = explode('=', $tag, 2);
 
             if (count($pair) === 2) {
-                $tags[strtolower(trim($pair[0]))] ??= (string) preg_replace('/\s+/', '', $pair[1]);
+                $tags[trim($pair[0])] ??= (string) preg_replace('/\s+/', '', $pair[1]);
             }
         }
 

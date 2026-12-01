@@ -226,7 +226,8 @@ final readonly class DocumentMarker
         $previous = libxml_use_internal_errors(true);
 
         try {
-            $loaded = $document->loadXML($xml, LIBXML_NONET);
+            // An empty part is no well-formed XML, and loadXML() would refuse it with an error of its own.
+            $loaded = $xml !== '' && $document->loadXML($xml, LIBXML_NONET);
         } finally {
             libxml_clear_errors();
             libxml_use_internal_errors($previous);

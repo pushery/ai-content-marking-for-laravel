@@ -402,7 +402,13 @@ final readonly class ImageMarker
     private function canvasOf(string $fourcc, string $data): array
     {
         if ($fourcc === 'VP8 ' && strlen($data) >= 10 && substr($data, 3, 3) === "\x9D\x01\x2A") {
-            return [$this->uint16le(substr($data, 6, 2)) & 0x3FFF, $this->uint16le(substr($data, 8, 2)) & 0x3FFF, false];
+            $width = $this->uint16le(substr($data, 6, 2)) & 0x3FFF;
+            $height = $this->uint16le(substr($data, 8, 2)) & 0x3FFF;
+
+            // A frame of no width or no height holds no image a decoder reads.
+            if ($width > 0 && $height > 0) {
+                return [$width, $height, false];
+            }
         }
 
         if ($fourcc === 'VP8L' && strlen($data) >= 5 && $data[0] === "\x2F") {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pushery\AiContentMarking;
 
 use LengthException;
+use RuntimeException;
 
 /**
  * Finds the markings an HTML document carries as schema.org microdata.
@@ -34,6 +35,8 @@ final readonly class MarkingReader
      * @return list<Marking>
      *
      * @throws LengthException when the document is larger than the reader scans
+     * @throws RuntimeException when PCRE gives up on the document, which says neither that it carries a marking
+     *                          nor that it carries none
      */
     public function read(string $html): array
     {
@@ -45,11 +48,18 @@ final readonly class MarkingReader
             ));
         }
 
-        $rendered = (string) preg_replace(
+        $rendered = preg_replace(
             ['/<!--.*?-->/s', '/<(script|style|template|textarea)\b[^>]*>.*?<\/\1\s*>/is'],
             '',
             $html,
         );
+
+        if ($rendered === null) {
+            throw new RuntimeException(sprintf(
+                'The document could not be scanned for markings: %s. Raise pcre.backtrack_limit to read it.',
+                preg_last_error_msg(),
+            ));
+        }
 
         preg_match_all('/<link\b([^>]*)>/i', $rendered, $tags);
 

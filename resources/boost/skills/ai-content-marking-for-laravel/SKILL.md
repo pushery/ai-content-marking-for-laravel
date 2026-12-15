@@ -5,7 +5,7 @@ description: >
   application.
 license: MIT
 metadata:
-  author: pushery
+  author: "PUSHERY"
 ---
 
 # AI Content Marking for Laravel
@@ -74,7 +74,10 @@ migrations and no routes.
    is due.
 7. For a mail, return `new Headers(text: MailMarking::headers($marking))` from the mailable's
    `headers()`, or add the field in `withSymfonyMessage()`. `MailMarkingReader` reads it back and
-   names the DKIM signatures that list it.
+   names the DKIM signatures that list it. Where the sender's signature leaves the field out, as
+   Amazon SES does, sign the raw mail before it goes out with
+   `new MailMarkingSigner($privateKey, $domain, $selector)->sign($rawMail)`; the public key stands in
+   DNS at `<selector>._domainkey.<domain>`.
 8. To record what is known about each model, list it under `ai-content-marking.models` with
    `watermarks_text` (`yes`, `no` or `unknown`), and describe the delivered outputs as
    `Pushery\AiContentMarking\Gaps\Output` for `GapReporter::assess()`.

@@ -4,6 +4,18 @@ All notable changes to `pushery/ai-content-marking-for-laravel` are documented h
 
 A release carries only the sections that have an entry, in this order: `### ⚠️ Breaking`, `### ✨ Added`, `### 🔧 Changed`, `### ⚡ Performance`, `### 🐛 Fixed`, `### 🔒 Security`, `### 🧹 Deprecated`, `### 🗑️ Removed` and `### 📚 Documentation`.
 
+## [0.7.0] - 2026-12-15
+
+### ✨ Added
+
+- **`MailMarkingSigner` signs the marking of a mail with a DKIM signature of its own.** A sender that signs on its side chooses the fields its signature lists, and Amazon SES leaves `Digital-Source-Type` out of both of its signatures. The signer works on the raw text of the mail before it goes to the sender: it lists the marking, once more than the mail carries it, and `From`, `Reply-To`, `To`, `Cc`, `Subject`, `MIME-Version` and `Content-Type`, signs with `rsa-sha256` and `relaxed/relaxed`, and leaves `Message-ID`, `Date`, `Return-Path` and `Bounces-To` out, since a sender may change them. It needs the openssl extension, which `composer.json` now suggests.
+
+### 📚 Documentation
+
+- **The example on marking documents opens a Word document.** It handed `DocumentMarker` a file named `answer.pdf`, which it refuses as no Office Open XML document. The page names `libxml` beside `zip` and `dom`.
+- **The picture of a newsletter carries the label inside its image**, drawn by `ImageLabeler::stamped()`, as the page on labeling images tells a newsletter to do; it showed the overlay a mail client may drop.
+- **The pages stand in the menu in the order the start page lists them**, configuration and limits last.
+
 ## [0.6.0] - 2026-12-01
 
 ### 🐛 Fixed
@@ -142,7 +154,8 @@ A release carries only the sections that have an entry, in this order: `### ⚠�
 
 Initial release. The package marks content made with generative AI in a Laravel application with the IPTC Digital Source Type: text as schema.org microdata, images as XMP that every media library conversion keeps, and mail as a header field a DKIM signature can cover. A Blade component shows readers a notice in seven languages, every marking can be read back, a test helper checks an application's image pipeline, and a report names each output that lacks the two layers of marking the European Commission's Code of Practice asks of text.
 
-[Unreleased]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.4.0...v0.5.0

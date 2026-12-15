@@ -36,8 +36,9 @@ Tested on PostgreSQL 18.7 and MySQL 8.4.13, the databases Laravel Cloud runs (se
 and MySQL 8.4 LTS). The fast suite runs on SQLite.
 
 Tested on the floor of the declared PHP range, because a `>=` promise is only proven
-by running on the boundary, and on the minor version above it, so the range above the
-floor is exercised here rather than first by a consumer.
+by running on the boundary, and on the minor versions above it, so the range above the
+floor is exercised here rather than first by a consumer. The patch named for the floor is
+the one the tests run on, and a newer patch of that minor is covered by the same promise.
 
 ## Installation
 
@@ -134,6 +135,8 @@ public function headers(): Headers
 ```
 
 `MailMarkingReader` reads the field back from a raw mail and names the DKIM signatures that list it.
+Where the sender's own signature leaves the field out, as Amazon SES does, `MailMarkingSigner` signs it
+on the raw text of the mail before the mail goes out.
 A Word document carries its marking in its custom properties, written and read by `DocumentMarker`,
 which refuses a part that unpacks to more than a megabyte or declares a document type, so an
 uploaded document cannot take the memory of the request reading it:

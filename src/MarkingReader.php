@@ -48,24 +48,25 @@ final readonly class MarkingReader
             ));
         }
 
-        $rendered = preg_replace(
-            ['/<!--.*?-->/s', '/<(script|style|template|textarea)\b[^>]*>.*?<\/\1\s*>/is'],
-            '',
+        // One pass in document order: a comment, a script, a style or a text area with its contents, and a
+        // template with the comments inside it are skipped where they start, so a `<!--` inside a script or
+        // inside a `link` tag starts no comment. Only a `link` tag fills the second group.
+        $found = preg_match_all(
+            '/<!--.*?-->|<(script|style|textarea)\b[^>]*>.*?<\/\1\s*>|<template\b[^>]*>(?>[^<]++|<!--.*?-->|<)*?<\/template\s*>|<link\b([^>]*)>/is',
             $html,
+            $tags,
         );
 
-        if ($rendered === null) {
+        if ($found === false) {
             throw new RuntimeException(sprintf(
                 'The document could not be scanned for markings: %s. Raise pcre.backtrack_limit to read it.',
                 preg_last_error_msg(),
             ));
         }
 
-        preg_match_all('/<link\b([^>]*)>/i', $rendered, $tags);
-
         $markings = [];
 
-        foreach ($tags[1] as $attributes) {
+        foreach ($tags[2] as $attributes) {
             $sourceType = $this->sourceTypeOf($this->attributes($attributes));
 
             if ($sourceType instanceof DigitalSourceType) {

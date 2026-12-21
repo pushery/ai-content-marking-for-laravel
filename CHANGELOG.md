@@ -4,6 +4,12 @@ All notable changes to `pushery/ai-content-marking-for-laravel` are documented h
 
 A release carries only the sections that have an entry, in this order: `### ⚠️ Breaking`, `### ✨ Added`, `### 🔧 Changed`, `### ⚡ Performance`, `### 🐛 Fixed`, `### 🔒 Security`, `### 🧹 Deprecated`, `### 🗑️ Removed` and `### 📚 Documentation`.
 
+## [0.7.1] - 2026-12-21
+
+### 🐛 Fixed
+
+- **`MarkingReader` goes through a document once, so a `<!--` inside a script, a style or a `link` tag starts no comment.** The reader took every comment out before it read the tags. A `<!--` inside a `script`, `style` or `textarea` that did not close there ran on to the end of a later comment and hid every marking in between, and a comment inside a `link` tag was cut out of it, so an address split by a comment read as a term. The reader now skips comments and the contents of these elements where they start, in document order.
+
 ## [0.7.0] - 2026-12-15
 
 ### ✨ Added
@@ -154,7 +160,8 @@ A release carries only the sections that have an entry, in this order: `### ⚠�
 
 Initial release. The package marks content made with generative AI in a Laravel application with the IPTC Digital Source Type: text as schema.org microdata, images as XMP that every media library conversion keeps, and mail as a header field a DKIM signature can cover. A Blade component shows readers a notice in seven languages, every marking can be read back, a test helper checks an application's image pipeline, and a report names each output that lacks the two layers of marking the European Commission's Code of Practice asks of text.
 
-[Unreleased]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/pushery/ai-content-marking-for-laravel/compare/v0.5.0...v0.5.1

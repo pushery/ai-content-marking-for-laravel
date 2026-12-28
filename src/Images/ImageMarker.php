@@ -236,7 +236,8 @@ final readonly class ImageMarker
 
     /**
      * Whether the bytes carry a C2PA manifest store, a JUMBF box labeled `c2pa`, or a reference to
-     * a manifest, and the IPTC term the store names.
+     * a manifest, and the source type the store names: the first of its IPTC terms that says
+     * generative AI was involved, and else the first one the vocabulary knows.
      *
      * @return array{bool, DigitalSourceType|null}
      */
@@ -248,15 +249,49 @@ final readonly class ImageMarker
             // A JUMBF description box: its type, a UUID of sixteen bytes, a byte of toggles, then
             // the label, and the label of a C2PA manifest store is `c2pa`.
             if (substr($bytes, $at + 21, 5) === "c2pa\x00") {
-                $named = preg_match('~'.preg_quote(self::IPTC_TERMS, '~').'[A-Za-z]+~', $bytes, $term, 0, $at) === 1;
-
-                return [true, $named ? DigitalSourceType::fromUri($term[0]) : null];
+                return [true, $this->c2paSourceType($bytes, $at)];
             }
 
             $offset = $at + 4;
         }
 
         return [str_contains($bytes, 'urn:c2pa:'), null];
+    }
+
+    /**
+     * The source type of the manifest store that starts at the offset given.
+     */
+    private function c2paSourceType(string $bytes, int $at): ?DigitalSourceType
+    {
+        preg_match_all('~'.preg_quote(self::IPTC_TERMS, '~').'([A-Za-z]+)~', $bytes, $terms, 0, $at);
+
+        $first = null;
+
+        foreach ($terms[1] as $letters) {
+            $sourceType = $this->c2paTerm($letters);
+
+            if ($sourceType?->involvesGenerativeAi() === true) {
+                return $sourceType;
+            }
+
+            $first ??= $sourceType;
+        }
+
+        return $first;
+    }
+
+    /**
+     * The term the letters behind the address of the vocabulary name. A manifest is CBOR, where the
+     * next text follows a term directly and starts with a byte that holds its length: the letters
+     * `a` to `x` are such bytes. No term goes on from another one in small letters, so at most one
+     * term stands in front of such a byte.
+     */
+    private function c2paTerm(string $letters): ?DigitalSourceType
+    {
+        return DigitalSourceType::tryFrom($letters) ?? array_find(
+            DigitalSourceType::cases(),
+            static fn (DigitalSourceType $case): bool => preg_match('/^'.$case->value.'[a-x]/', $letters) === 1,
+        );
     }
 
     /**
